@@ -25,8 +25,8 @@ export const GarageView: React.FC<GarageViewProps> = ({ bikes, onSelectBike }) =
         className="w-full bg-slate-800 text-white p-3 rounded-full border border-slate-700 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
       />
       <div className="flex flex-col gap-3">
-        {filteredBikes.map(bike => (
-          <div key={`${bike.make}-${bike.model}`} className="bg-slate-800/50 p-4 rounded-lg flex justify-between items-center shadow-md">
+        {filteredBikes.length > 0 ? filteredBikes.map(bike => (
+          <div key={`${bike.make}-${bike.model}`} className="bg-slate-800/50 p-4 rounded-lg flex justify-between items-center shadow-md border border-slate-700 hover:bg-slate-800 transition-colors">
             <div>
               <p className="font-bold text-lg">{bike.make} {bike.model}</p>
               <p className="text-sm text-slate-400">Avg: {bike.average} km/L</p>
@@ -38,7 +38,11 @@ export const GarageView: React.FC<GarageViewProps> = ({ bikes, onSelectBike }) =
               Select
             </button>
           </div>
-        ))}
+        )) : (
+          <div className="text-center text-slate-500 p-8 bg-slate-800/50 rounded-lg">
+            <p>No bikes found matching your search.</p>
+          </div>
+        )}
       </div>
     </div>
   );

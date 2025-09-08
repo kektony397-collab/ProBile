@@ -1,3 +1,4 @@
+
 import { GoogleGenAI } from "@google/genai";
 import type { TrackingData } from "../types";
 
@@ -11,21 +12,41 @@ export const getMileageTips = async (drivingData: TrackingData): Promise<string>
   }
   
   const ai = new GoogleGenAI({ apiKey: API_KEY });
+
+  const validSpeeds = drivingData.speedHistory.filter(s => s > 1); // Ignore very low speeds
+  
+  if (validSpeeds.length < 10) {
+      return "Not enough driving data for a meaningful analysis. Please track a longer trip.";
+  }
   
   const avgSpeed =
-    drivingData.speedHistory.reduce((a, b) => a + b, 0) /
-      drivingData.speedHistory.length || 0;
-  const maxSpeed = Math.max(...drivingData.speedHistory);
+    validSpeeds.reduce((a, b) => a + b, 0) / validSpeeds.length || 0;
+  const maxSpeed = Math.max(...validSpeeds, 0);
   const distance = drivingData.distance;
 
+  // To keep the prompt concise, sample the speed history if it's too long
+  const MAX_HISTORY_POINTS = 100;
+  let sampledSpeedHistory = validSpeeds;
+  if (validSpeeds.length > MAX_HISTORY_POINTS) {
+      const step = Math.floor(validSpeeds.length / MAX_HISTORY_POINTS);
+      sampledSpeedHistory = validSpeeds.filter((_, index) => index % step === 0);
+  }
+
   const prompt = `
-    Analyze the following bike driving data and provide actionable tips to improve mileage.
-    The response should be concise, friendly, and formatted as a list of suggestions.
+    You are an AI Bike Mileage Coach named 'Honda AI'. Analyze the following ride data to provide personalized, actionable tips for improving fuel efficiency. Infer riding behavior like acceleration patterns and cruising consistency from the speed history.
+
+    **Ride Data:**
     - Total Distance: ${distance.toFixed(2)} km
     - Average Speed: ${avgSpeed.toFixed(2)} km/h
     - Maximum Speed: ${maxSpeed.toFixed(2)} km/h
-    
-    Based on this data, how can the rider improve their fuel efficiency?
+    - Speed Profile (km/h): ${JSON.stringify(sampledSpeedHistory.map(s => Math.round(s)))}
+
+    **Your Task:**
+    1.  Start with a one-sentence summary of the ride's smoothness.
+    2.  Analyze speed consistency. Note if the rider maintained a steady speed or fluctuated a lot.
+    3.  Based on rapid changes in speed, infer if there was harsh acceleration or sudden braking.
+    4.  Provide 3-5 clear, concise, and friendly tips in a bulleted list.
+    5.  Frame the advice positively and encouragingly. The entire response should be formatted for a small mobile screen.
   `;
 
   try {

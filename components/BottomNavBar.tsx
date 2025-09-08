@@ -1,3 +1,4 @@
+
 import React from 'react';
 import type { NavigationTab } from '../types';
 import { TrackerIcon, CalculatorIcon, GarageIcon, AiIcon, HistoryIcon } from './icons/NavIcons';
@@ -25,10 +26,12 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({ activeTab, setActive
             <button
               key={item.tab}
               onClick={() => setActiveTab(item.tab)}
-              className={`flex flex-col items-center justify-center w-full h-full transition-colors duration-200 ease-in-out ${
+              className={`flex flex-col items-center justify-center w-full h-full transition-colors duration-200 ease-in-out relative pt-1 ${
                 isActive ? 'text-cyan-400' : 'text-slate-400 hover:text-cyan-300'
               }`}
+              aria-current={isActive ? 'page' : undefined}
             >
+              {isActive && <div className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-1 bg-cyan-400 rounded-b-full"></div>}
               <div className={`transition-transform duration-200 ${isActive ? 'scale-110' : ''}`}>
                 {item.icon}
               </div>

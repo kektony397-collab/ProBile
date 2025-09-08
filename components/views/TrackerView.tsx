@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo } from 'react';
 import type { Bike, TrackingData } from '../../types';
 
@@ -94,11 +95,11 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
       {/* Controls */}
       <div className="w-full max-w-sm flex flex-col gap-4">
         {isTracking ? (
-          <button onClick={onStop} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-full transition-colors">
+          <button onClick={onStop} className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-full transition-colors shadow-lg shadow-red-500/20">
             Stop Tracking
           </button>
         ) : (
-          <button onClick={onStart} className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-full transition-colors">
+          <button onClick={onStart} className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-full transition-colors shadow-lg shadow-cyan-500/20">
             Start Tracking
           </button>
         )}
